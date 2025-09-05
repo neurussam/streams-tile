@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스트림스 숫자 타일 뽑기</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        #drawButton {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #2196F3;
+            color: white;
+            transition: background-color 0.3s ease;
+            margin-right: 10px;
+        }
+
+        #drawButton:hover {
+            background-color: #1a7bb9;
+        }
+
+        #drawButton:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        #restartButton {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #f44336;
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+
+        #restartButton:hover {
+            background-color: #da190b;
+        }
+
+        #drawnTilesContainer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+        .tile {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: white;
+            background-color: #FF5722;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .tile:nth-child(even) {
+            background-color: #673AB7;
+        }
+
+        .joker {
+            background-color: #9C27B0;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 1em;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>스트림스 타일 뽑기</h1>
+        <div>
+            <button id="drawButton">타일 뽑기</button>
+            <button id="restartButton">다시 시작</button>
+        </div>
+        <div id="drawnTilesContainer"></div>
+        <p id="status"></p>
+    </div>
+
+    <script>
+        const drawButton = document.getElementById('drawButton');
+        const restartButton = document.getElementById('restartButton');
+        const drawnTilesContainer = document.getElementById('drawnTilesContainer');
+        const statusText = document.getElementById('status');
+        
+        const MAX_DRAWS = 20;
+
+        let tileBag = [];
+        let drawnCount = 0;
+
+        // 게임 규칙에 따라 숫자 타일 주머니를 초기화합니다.
+        const createTileBag = () => {
+            let tiles = [];
+            // 1-10: 1개씩
+            for (let i = 1; i <= 10; i++) {
+                tiles.push(i);
+            }
+            // 11-19: 2개씩
+            for (let i = 11; i <= 19; i++) {
+                tiles.push(i, i);
+            }
+            // 20-30: 1개씩
+            for (let i = 20; i <= 30; i++) {
+                tiles.push(i);
+            }
+            // 조커: 1개
+            tiles.push('Joker');
+            return tiles;
+        };
+
+        // 게임을 초기 상태로 재설정합니다.
+        const resetGame = () => {
+            tileBag = createTileBag();
+            drawnCount = 0;
+            drawnTilesContainer.innerHTML = '';
+            drawButton.disabled = false;
+            updateStatus();
+        };
+
+        // 현재 상태를 업데이트합니다.
+        const updateStatus = () => {
+            const remaining = tileBag.length;
+            if (drawnCount < MAX_DRAWS) {
+                statusText.textContent = `현재 뽑은 타일: ${drawnCount}개 | 남은 타일: ${remaining}개`;
+            } else {
+                statusText.textContent = `게임 종료! 총 ${drawnCount}개의 타일을 뽑았습니다.`;
+                drawButton.disabled = true;
+            }
+        };
+
+        // 타일 뽑기 함수
+        const drawTile = () => {
+            if (drawnCount < MAX_DRAWS && tileBag.length > 0) {
+                const randomIndex = Math.floor(Math.random() * tileBag.length);
+                const drawnTile = tileBag.splice(randomIndex, 1)[0];
+                
+                drawnCount++;
+                
+                const tileElement = document.createElement('div');
+                tileElement.classList.add('tile');
+                
+                // 조커 타일은 별 모양으로 표시합니다.
+                if (drawnTile === 'Joker') {
+                    tileElement.textContent = '⭐';
+                    tileElement.classList.add('joker');
+                } else {
+                    tileElement.textContent = drawnTile;
+                }
+
+                drawnTilesContainer.appendChild(tileElement);
+                updateStatus();
+            }
+        };
+
+        // 버튼 이벤트 리스너
+        drawButton.addEventListener('click', drawTile);
+        restartButton.addEventListener('click', resetGame);
+        
+        // 페이지 로드 시 게임 초기화
+        resetGame();
+
+    </script>
+</body>
+</html>
